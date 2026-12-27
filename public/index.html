@@ -4,107 +4,141 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Pontmore Swap Explorer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2309090b'/><path d='M8 16h16M16 8v16' stroke='%23f4f4f5' stroke-width='1.8' stroke-linecap='round'/><circle cx='16' cy='16' r='3' fill='%233b82f6'/></svg>" />
 <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div class="brand">
-      <span class="logo">⌁</span>
-      <div>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+          <rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 16h14M16 9v14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="2.8" fill="#3b82f6"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
         <h1>Pontmore Swap Explorer</h1>
-        <p class="sub">read-only PIP-02 coordination event chains &middot; <code>pontmore/swap@1</code> &middot; <span class="tz-badge">EAT (UTC+3)</span></p>
+        <div class="profile-badge">PIP-02 · pontmore/swap@1 · EAT</div>
       </div>
     </div>
-    <div id="source-info" class="source-info">loading…</div>
+    <div class="topbar-actions">
+      <div class="relay-menu">
+        <button id="relay-toggle" class="ghost-btn" type="button" aria-expanded="false" aria-controls="relay-popover">
+          <span id="relay-status-dot" class="status-dot"></span>
+          <span id="relay-status-label">Relays</span>
+        </button>
+        <div id="relay-popover" class="relay-popover" hidden>
+          <div class="popover-head">
+            <strong>Manage relays</strong>
+            <span id="relay-hint">Public Nostr relays used for reconstruction.</span>
+          </div>
+          <div id="relay-chips" class="relay-chips"></div>
+          <div class="relay-add">
+            <input id="relay-input" type="text" placeholder="wss://relay.example" spellcheck="false" autocomplete="off" />
+            <button id="relay-add-btn" type="button">Add</button>
+          </div>
+          <div class="popover-foot">
+            <button id="relay-reset" class="text-btn" type="button">Reset defaults</button>
+            <span id="source-info" class="source-info"></span>
+          </div>
+        </div>
+      </div>
+      <button id="refresh" class="primary-btn" type="button">Refresh</button>
+    </div>
   </header>
 
-  <div id="relay-bar" class="relay-bar">
-    <div class="relay-bar-inner">
-      <span class="relay-label">Relays:</span>
-      <div id="relay-chips" class="relay-chips"></div>
-      <div class="relay-add">
-        <input id="relay-input" type="text" placeholder="wss://…" spellcheck="false" />
-        <button id="relay-add-btn" title="add relay">+</button>
+  <section id="stats-bar" class="metrics" aria-label="Swap summary">
+    <div class="metric-group">
+      <div class="metric-kicker">Swap counts</div>
+      <div class="metric-row">
+        <div class="metric"><span>Total Swaps</span><strong id="stat-total">—</strong></div>
+        <div class="metric settled"><span>Settled</span><strong id="stat-settled">—</strong></div>
+        <div class="metric refunded"><span>Refunded</span><strong id="stat-refunded">—</strong></div>
+        <div class="metric disputed"><span>Disputed</span><strong id="stat-disputed">—</strong></div>
+        <div class="metric active"><span>Active</span><strong id="stat-active">—</strong></div>
       </div>
-      <button id="relay-reset" class="relay-reset" title="reset to defaults">reset</button>
     </div>
-  </div>
+    <div class="metric-group">
+      <div class="metric-kicker">Settled value</div>
+      <div class="metric-row">
+        <div class="metric volume"><span>Settled Volume</span><strong id="stat-volume">—</strong></div>
+        <div class="metric volume"><span>Settled Sats</span><strong id="stat-sats">—</strong></div>
+      </div>
+    </div>
+    <div class="metric-group health">
+      <div class="metric-kicker">Health</div>
+      <div class="metric-row">
+        <div class="metric anomalies"><span>Anomalies</span><strong id="stat-anomalies">—</strong></div>
+        <div class="metric forks"><span>Forks</span><strong id="stat-forks">—</strong></div>
+      </div>
+    </div>
+  </section>
 
-  <div id="stats-bar" class="stats-bar" style="display:none;">
-    <div class="stat-card">
-      <div class="stat-label">Total Swaps</div>
-      <div class="stat-value" id="stat-total">0</div>
-    </div>
-    <div class="stat-card settled">
-      <div class="stat-label">Settled</div>
-      <div class="stat-value" id="stat-settled">0</div>
-    </div>
-    <div class="stat-card refunded">
-      <div class="stat-label">Refunded</div>
-      <div class="stat-value" id="stat-refunded">0</div>
-    </div>
-    <div class="stat-card disputed">
-      <div class="stat-label">Disputed</div>
-      <div class="stat-value" id="stat-disputed">0</div>
-    </div>
-    <div class="stat-card active">
-      <div class="stat-label">Active</div>
-      <div class="stat-value" id="stat-active">0</div>
-    </div>
-    <div class="stat-card volume">
-      <div class="stat-label">Settled Volume</div>
-      <div class="stat-value" id="stat-volume">0</div>
-    </div>
-    <div class="stat-card volume">
-      <div class="stat-label">Settled Sats</div>
-      <div class="stat-value" id="stat-sats">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Anomalies</div>
-      <div class="stat-value" id="stat-anomalies">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Forks</div>
-      <div class="stat-value" id="stat-forks">0</div>
-    </div>
-  </div>
-
-  <main>
-    <section class="list-pane">
+  <main id="main">
+    <section class="workspace">
       <div class="toolbar">
-        <input id="filter" type="search" placeholder="filter by state, id, npub…" />
-        <button id="fetch-relays" class="fetch-btn" title="fetch swaps from configured relays">Fetch from relays</button>
-        <button id="refresh" title="reload">↻</button>
+        <label class="search-wrap">
+          <span class="sr-only">Search swaps</span>
+          <input id="filter" type="search" placeholder="Search root ID, pubkey, currency, payment channel…" />
+        </label>
+        <div id="state-filters" class="state-filters" role="tablist" aria-label="State filters">
+          <button type="button" class="chip-filter active" data-filter="all">All <em id="count-all">0</em></button>
+          <button type="button" class="chip-filter" data-filter="settled">Settled <em id="count-settled">0</em></button>
+          <button type="button" class="chip-filter" data-filter="active">Active <em id="count-active">0</em></button>
+          <button type="button" class="chip-filter" data-filter="disputed">Disputed <em id="count-disputed">0</em></button>
+          <button type="button" class="chip-filter" data-filter="refunded">Refunded <em id="count-refunded">0</em></button>
+          <button type="button" class="chip-filter" data-filter="anomalies">Anomalies <em id="count-anomalies">0</em></button>
+          <button type="button" class="chip-filter" data-filter="forks">Forks <em id="count-forks">0</em></button>
+        </div>
       </div>
+
+      <div id="loading-state" class="loading-state" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div>
+          <strong id="loading-title">Fetching swaps</strong>
+          <p id="loading-copy">Reconstructing PIP-02 chains from the configured source.</p>
+        </div>
+      </div>
+
       <div class="table-wrap">
         <table id="swap-table">
           <thead>
             <tr>
-              <th>State</th>
-              <th>Terms</th>
-              <th class="num">Acts</th>
-              <th class="num">Anom</th>
-              <th class="num">Fork</th>
-              <th>Created (EAT)</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Proposer</th>
+              <th class="num">Actions</th>
+              <th>Flags</th>
+              <th>Created</th>
               <th>Root</th>
             </tr>
           </thead>
           <tbody id="swap-rows"></tbody>
         </table>
       </div>
+      <div id="swap-cards" class="swap-cards"></div>
+      <div id="empty-list" class="empty-list" hidden>No swaps match this filter.</div>
       <div id="status" class="status"></div>
     </section>
 
-    <section class="detail-pane" id="detail-pane">
-      <button class="back-btn" id="back-btn" title="back to list">← back to list</button>
-      <div id="detail-content">
-        <div class="placeholder">Select a swap to inspect its reconstructed state.</div>
+    <aside class="detail-pane" id="detail-pane" aria-live="polite">
+      <div class="detail-toolbar">
+        <button class="back-btn" id="back-btn" type="button">← Back</button>
+        <span class="detail-kicker">Swap inspector</span>
+        <button class="icon-close" id="close-detail" type="button" title="Close inspector">×</button>
       </div>
-    </section>
+      <div id="detail-content">
+        <div class="placeholder">
+          <strong>Select a swap</strong>
+          <p>Open a reconstructed chain to inspect its lifecycle, participants, descriptor, timeline, forks, disputes, and anomalies.</p>
+        </div>
+      </div>
+    </aside>
   </main>
 
   <footer>
-    <p>State is derived by replaying signed Nostr events. No private data, escrow database, or API credentials are used. Public keys and public terms are visible by design (PIP-02 pseudonymity, not anonymity). Timestamps shown in East Africa Time (EAT, UTC+3).</p>
+    <p>State is derived by replaying signed Nostr events. Public keys and public terms are visible by design. Timestamps are shown in East Africa Time (EAT, UTC+3).</p>
   </footer>
 
   <script type="module" src="/app.js"></script>

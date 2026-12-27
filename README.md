@@ -96,11 +96,13 @@ Endpoints:
 | GET    | `/api/swaps`          | summary list of all reconstructed swaps       |
 | GET    | `/api/swaps/:id`      | full detail for one swap (`:id` may be `latest` or a prefix) |
 
-The web UI (`/`) shows a filterable swap list and a detailed pane with the canonical action timeline, participants, derived roles, descriptor, dispute info, forks, and anomalies. Swaps are **not** fetched automatically on page load — press the **Fetch from relays** button (or `↻` / `Ctrl+R`) to query the configured relays and populate the list. The relay bar lets you add, remove, or reset relays at runtime; the active set is pushed to the server via `POST /api/relays`.
+The web UI (`/`) shows a KPI summary, a filterable swap list, and a detail inspector with the canonical action timeline, participants, derived roles, descriptor, dispute info, forks, and anomalies. Timestamps are shown in East Africa Time (EAT, UTC+3).
+
+When the page is served by `npm run server`, it talks to the HTTP API above (including `--offline` fixture files). On the static Netlify build there is no API, so the browser reconstructs swaps itself from the configured relays. In both modes, swaps are fetched automatically on page load, with a loading state while reconstruction runs. Use the header **Refresh** button (or `Ctrl+R`) to fetch again. Relay management lives in the header **Relays** popover, where you can add, remove, or reset relays at runtime.
 
 ## Netlify deployment
 
-The web UI runs entirely client-side — it bundles `src/core/` (via esbuild) and connects to Nostr relays directly from the browser using `nostr-tools`'s `SimplePool` (native `WebSocket`). No server functions are required.
+The web UI runs entirely client-side — it bundles `src/core/` (via esbuild) and connects to Nostr relays directly from the browser using `nostr-tools`'s `SimplePool` (native `WebSocket`). No server functions are required. The same `public/` UI also works against the local HTTP server, which is how `--offline fixtures/events.json` is inspected in a browser.
 
 ```bash
 npm run build:web   # bundle src/core → public/core.js

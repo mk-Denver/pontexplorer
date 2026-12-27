@@ -38,6 +38,8 @@ function summary(r: SwapReconstruction) {
     state: r.state,
     terminal: r.terminal,
     disputed: r.disputed,
+    hadDispute: Boolean(r.dispute),
+    openDispute: Boolean(r.disputed && !r.dispute?.resolvedAt),
     forks: r.forks.length,
     anomalies: r.anomalies.length,
     accepted: r.acceptedCount,
@@ -48,6 +50,7 @@ function summary(r: SwapReconstruction) {
       payment_channel: t.payment_channel,
     },
     proposer: npub(r.participants.proposer),
+    proposerHex: r.participants.proposer,
   };
 }
 
@@ -60,10 +63,12 @@ function detail(r: SwapReconstruction) {
     preDisputeState: r.preDisputeState,
     terminal: r.terminal,
     disputed: r.disputed,
+    direction: r.rootContent.terms.direction,
     profile: r.rootContent.profile,
     expires_at: r.rootContent.expires_at,
     expires_at_eat: fmtEat(r.rootContent.expires_at),
     terms: r.rootContent.terms,
+    rootEvent: r.root,
     participants: {
       'swap/agent': npub(r.participants.agent),
       'swap/customer': npub(r.participants.customer),
@@ -90,6 +95,7 @@ function detail(r: SwapReconstruction) {
           created_at: r.descriptor.event.created_at,
           created_at_eat: fmtEat(r.descriptor.event.created_at),
           pubkey: r.descriptor.event.pubkey,
+          event: r.descriptor.event,
         }
       : null,
     canonical: r.canonical.map((a, i) => ({
@@ -101,12 +107,14 @@ function detail(r: SwapReconstruction) {
       created_at_eat: fmtEat(a.created_at),
       id: a.id,
       data: a.data ?? null,
+      verified: true,
+      event: a.event,
     })),
     forks: r.forks.map((f) => ({
       atPrev: f.atPrev,
       actions: f.actions.map((e) => {
         const c = JSON.parse(e.content);
-        return { id: e.id, action: c.action, signer: e.pubkey, signerNpub: npub(e.pubkey), created_at: e.created_at, created_at_eat: fmtEat(e.created_at) };
+        return { id: e.id, action: c.action, signer: e.pubkey, signerNpub: npub(e.pubkey), created_at: e.created_at, created_at_eat: fmtEat(e.created_at), event: e };
       }),
     })),
     anomalies: r.anomalies,
