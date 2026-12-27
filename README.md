@@ -98,7 +98,7 @@ Endpoints:
 
 The web UI (`/`) shows a KPI summary, a filterable swap list, and a detail inspector with the canonical action timeline, participants, derived roles, descriptor, dispute info, forks, and anomalies. Timestamps are shown in East Africa Time (EAT, UTC+3).
 
-When the page is served by `npm run server`, it talks to the HTTP API above (including `--offline` fixture files) and loads swaps automatically. On the static Netlify build there is no API, so the browser reconstructs swaps itself from the configured relays. In that static mode, swaps are **not** fetched automatically on page load — press the **Fetch from relays** button (or `↻` / `Ctrl+R`) to query the configured relays and populate the list. The relay bar lets you add, remove, or reset relays at runtime.
+When the page is served by `npm run server`, it talks to the HTTP API above (including `--offline` fixture files). On the static Netlify build there is no API, so the browser reconstructs swaps itself from the configured relays. In both modes, swaps are fetched automatically on page load, with a loading state while reconstruction runs. Use the header **Refresh** button (or `Ctrl+R`) to fetch again. Relay management lives in the header **Relays** popover, where you can add, remove, or reset relays at runtime.
 
 ## Netlify deployment
 
